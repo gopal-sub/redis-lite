@@ -35,4 +35,13 @@ func (s *Set) KeyExists(key string) bool{
 	return ok
 }
 
+func (s *Set) List()[]string{
+	setNames := make([]string, 0)
+	for key := range s.Set{
+		setNames = append(setNames, key)
+	}
+
+	return setNames
+}
+
 

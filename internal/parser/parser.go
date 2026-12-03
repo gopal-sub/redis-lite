@@ -25,8 +25,8 @@ func Parser (message string) (*protocol.COMMAND, error){
 	}
 	ValidCommand := true
 
-	fmt.Println("command")
-	fmt.Println(command)
+	// fmt.Println("command")
+	// fmt.Println(command)
 	if _, exists := protocol.ValidCommand[command.Type]; exists {
 		if _, NoArgsValid := protocol.NoArgsValidCommand[command.Type]; NoArgsValid{
 			if command.Arg != ""{
@@ -46,6 +46,7 @@ func Parser (message string) (*protocol.COMMAND, error){
 			ValidCommand = false
 		}
 	}
+	fmt.Println(command)
 	fmt.Println(ValidCommand)
 	if !ValidCommand{
 		return nil, INVALIDMESSAGE

@@ -6,14 +6,22 @@ import(
 
 
 func (s *Server) AddSetToGlobalSetList(set *set.Set){
-	s.Sets = append(s.Sets, set)
+	s.Sets[set.Name] = set
 }
 
 func (s *Server) FindSetInSetList(Name string)*set.Set {
-	for _, set:=  range s.Sets{
-		if set.Name == Name{
-			return set
-		}
+	val, ok := s.Sets[Name]
+	if !ok {
+		return nil
 	}
-	return nil
+	return val
 }
+
+
+
+func (s *Server) DropSetFromSetlist(setName string) {
+	delete(s.Sets, setName)
+}
+
+
+

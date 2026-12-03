@@ -26,7 +26,7 @@ type Server struct{
 	Clients map[*client.Client]struct{}
 	GlobalStores []*store.Store
 	SnapshotWorker *p.SnapshotWorker
-	Sets []*set.Set
+	Sets map[string]*set.Set
 
 
 }
@@ -179,7 +179,6 @@ func (s *Server) HandleClientConnection(client *client.Client) {
 				storeName := cmd.Arg
 				ok, _ := s.FindStore(storeName)
 				if ok {
-					fmt.Println("store exist")
 					//store exist cant create
 					client.SendDataToClient("Store already exists")
 					break
@@ -197,11 +196,62 @@ func (s *Server) HandleClientConnection(client *client.Client) {
 				setExists := s.FindSetInSetList(cmd.Arg)
 				if setExists != nil {
 					client.SendDataToClient("Set already exists")
-					return
+					break
 				}
 				newSet := set.NewSet(cmd.Arg)
 				s.AddSetToGlobalSetList(newSet)
+
+			case protocol.SADD:
+				keyIndex := strings.Index(cmd.Arg, " ")
+				setName := cmd.Arg[:keyIndex]
+				item := cmd.Arg[keyIndex+1:]
+				setObj := s.FindSetInSetList(setName)
+				if setObj == nil{
+					client.SendDataToClient("Does not exist")
+				}
+				setObj.Add(item)
+				
+			case protocol.SALL:
+				setName := make([]string, 0)
+				for key := range s.Sets{
+					setName = append(setName, key)
+				}
+				for _, name := range setName{
+					client.SendDataToClient(name)
+				}
+			case protocol.SEXIST:
+				setName := cmd.Arg
+				set := s.FindSetInSetList(setName)
+				if set == nil {
+					client.SendDataToClient("Does not exist")
+				}
+				client.SendDataToClient("Exists")
+
+				
+
+			case protocol.SDROP:
+				setName := cmd.Arg
+				set := s.FindSetInSetList(setName)
+				if set == nil {
+					client.SendDataToClient("Does not exist")
+				}
+				s.DropSetFromSetlist(setName)
+
+			case protocol.SCOUNT:
+				setName := cmd.Arg
+				set := s.FindSetInSetList(setName)
+				if set == nil {
+					client.SendDataToClient("Does not exist")
+				}
+
+				numberOfItems := len(set.Set)
+				clientData := fmt.Sprintf("Number of items in set: %v are %v", setName, numberOfItems)
+				client.SendDataToClient(clientData)
+			
+
 			}
+
+
 
 
 
